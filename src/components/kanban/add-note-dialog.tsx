@@ -92,7 +92,7 @@ const AddNoteDialog: FC<AddNoteDialogProps> = ({ children, addNote }) => {
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="sm:max-w-[425px] md:max-w-lg">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="text-2xl">Criar Nova Nota</DialogTitle>
         </DialogHeader>

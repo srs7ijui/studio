@@ -4,6 +4,7 @@ import type { FC } from 'react';
 import type { Note } from '@/lib/types';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Progress } from '@/components/ui/progress';
 import { format, parseISO } from 'date-fns';
@@ -26,6 +27,13 @@ const NoteDetailDialog: FC<NoteDetailDialogProps> = ({ note, isOpen, onClose, up
     updateNote(note.id, { checklist: updatedChecklist });
   };
   
+  const handleReferenceChange = (itemId: string, reference: string) => {
+    const updatedChecklist = note.checklist.map(item =>
+      item.id === itemId ? { ...item, reference } : item
+    );
+    updateNote(note.id, { checklist: updatedChecklist });
+  };
+
   const checklistProgress = note.checklist.length > 0
     ? (note.checklist.filter(item => item.isCompleted).length / note.checklist.length) * 100
     : 0;
@@ -53,23 +61,34 @@ const NoteDetailDialog: FC<NoteDetailDialogProps> = ({ note, isOpen, onClose, up
               <Progress value={checklistProgress} className="h-2" />
               <div className="space-y-3 pt-4 max-h-60 overflow-y-auto">
                 {note.checklist.map(item => (
-                  <div 
-                    key={item.id} 
-                    className="flex items-center gap-3 rounded-md bg-secondary/50 p-3 cursor-pointer"
-                    onClick={() => handleChecklistChange(item.id, !item.isCompleted)}
-                  >
-                    <Checkbox
-                      id={`detail-checklist-${note.id}-${item.id}`}
-                      checked={item.isCompleted}
-                      onCheckedChange={(checked) => handleChecklistChange(item.id, !!checked)}
-                      className="h-5 w-5"
-                    />
-                    <label
-                      htmlFor={`detail-checklist-${note.id}-${item.id}`}
-                      className={`flex-1 text-base cursor-pointer ${item.isCompleted ? 'text-muted-foreground line-through' : 'text-foreground'}`}
+                  <div key={item.id} className="flex flex-col gap-2 rounded-md bg-secondary/50 p-3">
+                    <div 
+                      className="flex items-center gap-3 cursor-pointer"
+                      onClick={() => handleChecklistChange(item.id, !item.isCompleted)}
                     >
-                      {item.text}
-                    </label>
+                      <Checkbox
+                        id={`detail-checklist-${note.id}-${item.id}`}
+                        checked={item.isCompleted}
+                        onCheckedChange={(checked) => handleChecklistChange(item.id, !!checked)}
+                        className="h-5 w-5"
+                      />
+                      <label
+                        htmlFor={`detail-checklist-${note.id}-${item.id}`}
+                        className={`flex-1 text-base cursor-pointer ${item.isCompleted ? 'text-muted-foreground line-through' : 'text-foreground'}`}
+                      >
+                        {item.text}
+                      </label>
+                    </div>
+                    {item.isCompleted && (
+                       <div className="pl-8">
+                         <Input
+                           placeholder="Numero da NF, COD ou ticket"
+                           value={item.reference || ''}
+                           onChange={(e) => handleReferenceChange(item.id, e.target.value)}
+                           className="h-8 text-sm"
+                         />
+                       </div>
+                    )}
                   </div>
                 ))}
               </div>

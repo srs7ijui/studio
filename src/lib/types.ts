@@ -4,6 +4,7 @@ export interface ChecklistItem {
   id: string;
   text: string;
   isCompleted: boolean;
+  reference?: string;
 }
 
 export interface Note {

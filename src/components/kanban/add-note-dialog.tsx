@@ -69,6 +69,7 @@ const AddNoteDialog: FC<AddNoteDialogProps> = ({ children, addNote }) => {
         ...item,
         id: `cl-${Date.now()}-${Math.random()}`,
         isCompleted: false,
+        reference: '',
       })),
     });
     toast({

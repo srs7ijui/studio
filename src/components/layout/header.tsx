@@ -7,7 +7,7 @@ import AddNoteDialog from "@/components/kanban/add-note-dialog";
 import type { Note } from '@/lib/types';
 
 interface HeaderProps {
-  addNote: (note: Omit<Note, 'id' | 'columnId'>) => void;
+  addNote: (note: Omit<Note, 'id' | 'columnId' | 'userId'>) => void;
 }
 
 const Header: FC<HeaderProps> = ({ addNote }) => {

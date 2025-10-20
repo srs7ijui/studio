@@ -26,9 +26,11 @@ import { ptBR } from 'date-fns/locale';
 import { Calendar as CalendarIcon, Plus, Trash2 } from 'lucide-react';
 import type { Note } from '@/lib/types';
 import { useToast } from "@/hooks/use-toast"
+import { serverTimestamp } from 'firebase/firestore';
 
 interface AddNoteDialogProps {
-  addNote: (note: Omit<Note, 'id' | 'columnId'>) => void;
+  addNote: (note: Omit<Note, 'id' | 'columnId' | 'userId'>) => void;
+  children: ReactNode;
 }
 
 const noteSchema = z.object({
@@ -38,6 +40,7 @@ const noteSchema = z.object({
   checklist: z.array(z.object({
     text: z.string().min(1, { message: 'O item da checklist não pode ser vazio.' }),
   })),
+  color: z.string().optional(),
 });
 
 type NoteFormData = z.infer<typeof noteSchema>;
@@ -52,6 +55,7 @@ const AddNoteDialog: FC<AddNoteDialogProps> = ({ children, addNote }) => {
       title: '',
       description: '',
       checklist: [],
+      color: '#FFFF00', // Default color
     },
   });
 
@@ -61,17 +65,22 @@ const AddNoteDialog: FC<AddNoteDialogProps> = ({ children, addNote }) => {
   });
 
   const onSubmit = (data: NoteFormData) => {
-    addNote({
+    const newNote: Omit<Note, 'id' | 'columnId' | 'userId'> = {
       ...data,
       scheduledDate: format(data.scheduledDate, 'yyyy-MM-dd'),
       checklist: data.checklist.map(item => ({
         ...item,
         id: `cl-${Date.now()}-${Math.random()}`,
         isCompleted: false,
-        reference: '',
-        completedAt: undefined,
+        createdAt: new Date().toISOString(),
       })),
-    });
+      createdAt: new Date().toISOString(),
+      status: 'A Fazer',
+      color: data.color || '#FFFF00',
+    };
+    
+    addNote(newNote);
+
     toast({
       title: "Nota criada com sucesso!",
       description: `A nota "${data.title}" foi adicionada.`,

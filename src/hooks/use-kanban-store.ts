@@ -1,53 +1,65 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useEffect, useMemo, useCallback } from 'react';
 import { type Note, type ColumnId } from '@/lib/types';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { addDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { collection, doc, serverTimestamp } from 'firebase/firestore';
 
-const KANBAN_STORAGE_KEY = 'kanban-financeiro-state';
+export function useKanbanStore(userId?: string) {
+    const firestore = useFirestore();
 
-export function useKanbanStore() {
-    const [notes, setNotes] = useState<Note[]>([]);
-    const [isLoaded, setIsLoaded] = useState(false);
+    const notesCollection = useMemoFirebase(() => {
+        if (!userId || !firestore) return null;
+        return collection(firestore, `users/${userId}/notes`);
+    }, [firestore, userId]);
 
-    useEffect(() => {
-        try {
-            const savedNotes = localStorage.getItem(KANBAN_STORAGE_KEY);
-            if (savedNotes) {
-                setNotes(JSON.parse(savedNotes));
-            }
-        } catch (error) {
-            console.error("Falha ao carregar notas:", error);
-            setNotes([]);
-        }
-        setIsLoaded(true);
-    }, []);
+    const { data: notes, isLoading: isLoaded } = useCollection<Note>(notesCollection);
 
-    useEffect(() => {
-        if (isLoaded) {
-            localStorage.setItem(KANBAN_STORAGE_KEY, JSON.stringify(notes));
-        }
-    }, [notes, isLoaded]);
-
-    const addNote = useCallback((newNoteData: Omit<Note, 'id' | 'columnId'> & { scheduledDate: string }) => {
-        const newNote: Note = {
+    const addNote = useCallback((newNoteData: Omit<Note, 'id' | 'columnId' | 'userId'>) => {
+        if (!notesCollection) return;
+        const newNote: Omit<Note, 'id'> = {
             ...newNoteData,
-            id: `note-${Date.now()}-${Math.random()}`,
             columnId: 'todo',
+            userId: userId!,
+            createdAt: new Date().toISOString(),
+            status: 'A Fazer'
         };
-        setNotes(prev => [...prev, newNote]);
-    }, []);
+        addDocumentNonBlocking(notesCollection, newNote);
+    }, [notesCollection, userId]);
 
-    const updateNote = useCallback((noteId: string, updatedData: Partial<Note>) => {
-        setNotes(prev => prev.map(note => note.id === noteId ? { ...note, ...updatedData } : note));
-    }, []);
+    const updateNote = useCallback((noteId: string, updatedData: Partial<Omit<Note, 'id'>>) => {
+        if (!userId || !firestore) return;
+        const noteRef = doc(firestore, `users/${userId}/notes/${noteId}`);
+        updateDocumentNonBlocking(noteRef, updatedData);
+    }, [firestore, userId]);
 
     const deleteNote = useCallback((noteId: string) => {
-        setNotes(prev => prev.filter(note => note.id !== noteId));
-    }, []);
+        if (!userId || !firestore) return;
+        const noteRef = doc(firestore, `users/${userId}/notes/${noteId}`);
+        deleteDocumentNonBlocking(noteRef);
+    }, [firestore, userId]);
 
     const moveNote = useCallback((noteId: string, newColumnId: ColumnId) => {
-        setNotes(prev => prev.map(note => note.id === noteId ? { ...note, columnId: newColumnId } : note));
-    }, []);
+        if (!userId || !firestore) return;
+        let status = 'A Fazer';
+        if (newColumnId === 'inprogress') status = 'Em Andamento';
+        if (newColumnId === 'done') status = 'Concluído';
 
-    return { notes, addNote, updateNote, deleteNote, moveNote, isLoaded };
+        const noteRef = doc(firestore, `users/${userId}/notes/${noteId}`);
+        const updateData: Partial<Note> = { 
+            columnId: newColumnId, 
+            status: status 
+        };
+        
+        if (newColumnId === 'done') {
+            updateData.completedAt = new Date().toISOString();
+        }
+
+        updateDocumentNonBlocking(noteRef, updateData);
+    }, [firestore, userId]);
+
+    const memoizedNotes = useMemo(() => notes || [], [notes]);
+
+    return { notes: memoizedNotes, addNote, updateNote, deleteNote, moveNote, isLoaded: !isLoaded };
 }

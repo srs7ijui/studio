@@ -5,16 +5,22 @@ export interface ChecklistItem {
   text: string;
   isCompleted: boolean;
   reference?: string;
-  completedAt?: string; // YYYY-MM-DD
+  completedAt?: string; // ISO String
+  createdAt: string; // ISO String
 }
 
 export interface Note {
   id: string;
+  userId: string;
   title: string;
   description?: string;
   checklist: ChecklistItem[];
   scheduledDate: string; // YYYY-MM-DD
   columnId: ColumnId;
+  status: 'A Fazer' | 'Em Andamento' | 'Concluído';
+  color: string;
+  createdAt: string; // ISO String
+  completedAt?: string; // ISO String
 }
 
 export interface Column {

@@ -8,7 +8,6 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-  TableCaption,
 } from '@/components/ui/table';
 import {
   Accordion,
@@ -16,10 +15,8 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion"
-import type { Note, ChecklistItem } from '@/lib/types';
+import type { Note } from '@/lib/types';
 import { format, parseISO } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
-import { Check, X } from 'lucide-react';
 
 interface ReportTableProps {
   notes: Note[];
@@ -45,9 +42,9 @@ const ReportTable: React.FC<ReportTableProps> = ({ notes, month, year }) => {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead className="w-[200px]">Título da Tarefa</TableHead>
-            <TableHead>Data de Agendamento</TableHead>
-            <TableHead>Data de Conclusão</TableHead>
+            <TableHead className="w-[150px] md:w-[200px]">Título da Tarefa</TableHead>
+            <TableHead className="text-xs">Data de Agendamento</TableHead>
+            <TableHead className="text-xs">Data de Conclusão</TableHead>
             <TableHead className="text-center">Checklist</TableHead>
           </TableRow>
         </TableHeader>
@@ -55,8 +52,8 @@ const ReportTable: React.FC<ReportTableProps> = ({ notes, month, year }) => {
           {notes.map(note => (
             <TableRow key={note.id}>
               <TableCell className="font-medium">{note.title}</TableCell>
-              <TableCell>{format(parseISO(note.scheduledDate + 'T12:00:00Z'), 'dd/MM/yyyy')}</TableCell>
-              <TableCell>{note.completedAt ? format(parseISO(note.completedAt), 'dd/MM/yyyy HH:mm') : '-'}</TableCell>
+              <TableCell className="text-xs">{format(parseISO(note.scheduledDate + 'T12:00:00Z'), 'dd/MM/yyyy')}</TableCell>
+              <TableCell className="text-xs">{note.completedAt ? format(parseISO(note.completedAt), 'dd/MM/yy HH:mm') : '-'}</TableCell>
               <TableCell>
                 {note.checklist.length > 0 ? (
                   <Accordion type="single" collapsible className="w-full">
@@ -70,15 +67,15 @@ const ReportTable: React.FC<ReportTableProps> = ({ notes, month, year }) => {
                             <TableRow>
                               <TableHead>Item</TableHead>
                               <TableHead>Ref.</TableHead>
-                              <TableHead>Concluído em</TableHead>
+                              <TableHead className="text-xs">Concluído em</TableHead>
                             </TableRow>
                           </TableHeader>
                           <TableBody>
                             {note.checklist.map(item => (
                               <TableRow key={item.id}>
                                 <TableCell>{item.text}</TableCell>
-                                <TableCell>{item.reference || '-'}</TableCell>
-                                <TableCell>{item.completedAt ? format(parseISO(item.completedAt), 'dd/MM/yyyy') : '-'}</TableCell>
+                                <TableCell className="break-all">{item.reference || '-'}</TableCell>
+                                <TableCell className="text-xs">{item.completedAt ? format(parseISO(item.completedAt), 'dd/MM/yyyy') : '-'}</TableCell>
                               </TableRow>
                             ))}
                           </TableBody>

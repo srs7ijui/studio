@@ -1,6 +1,6 @@
 'use client';
 
-import { FC, useState } from 'react';
+import { FC, useState, useMemo } from 'react';
 import type { Note, ChecklistItem } from '@/lib/types';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
@@ -23,6 +23,8 @@ const NoteDetailDialog: FC<NoteDetailDialogProps> = ({ note, isOpen, onClose, up
 
   if (!note) return null;
 
+  const checklist = useMemo(() => note.checklist || [], [note.checklist]);
+
   const handleChecklistClick = (item: ChecklistItem) => {
     if (item.isCompleted) {
       setItemToToggle(item);
@@ -43,7 +45,7 @@ const NoteDetailDialog: FC<NoteDetailDialogProps> = ({ note, isOpen, onClose, up
   };
 
   const toggleChecklistItem = (item: ChecklistItem, isCompleted: boolean) => {
-    const updatedChecklist = note.checklist.map(i =>
+    const updatedChecklist = checklist.map(i =>
       i.id === item.id
         ? {
             ...i,
@@ -87,14 +89,14 @@ const NoteDetailDialog: FC<NoteDetailDialogProps> = ({ note, isOpen, onClose, up
   };
   
   const handleReferenceChange = (itemId: string, reference: string) => {
-    const updatedChecklist = note.checklist.map(item =>
+    const updatedChecklist = checklist.map(item =>
       item.id === itemId ? { ...item, reference } : item
     );
     updateNote(note.id, { checklist: updatedChecklist });
   };
 
-  const checklistProgress = note.checklist.length > 0
-    ? (note.checklist.filter(item => item.isCompleted).length / note.checklist.length) * 100
+  const checklistProgress = checklist.length > 0
+    ? (checklist.filter(item => item.isCompleted).length / checklist.length) * 100
     : 0;
 
   return (
@@ -107,11 +109,11 @@ const NoteDetailDialog: FC<NoteDetailDialogProps> = ({ note, isOpen, onClose, up
               <DialogDescription>{note.description}</DialogDescription>
             )}
             <p className="text-sm text-muted-foreground pt-2">
-              Agendado para: {format(parseISO(note.scheduledDate + 'T12:00:00Z'), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}
+              Agendado para: {note.scheduledDate ? format(parseISO(note.scheduledDate + 'T12:00:00Z'), "dd 'de' MMMM 'de' yyyy", { locale: ptBR }) : 'N/A'}
             </p>
           </DialogHeader>
           
-          {note.checklist.length > 0 && (
+          {checklist.length > 0 && (
             <div className="space-y-4 py-4">
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
@@ -120,7 +122,7 @@ const NoteDetailDialog: FC<NoteDetailDialogProps> = ({ note, isOpen, onClose, up
                 </div>
                 <Progress value={checklistProgress} className="h-2" />
                 <div className="space-y-3 pt-4 max-h-60 overflow-y-auto">
-                  {note.checklist.map(item => (
+                  {checklist.map(item => (
                     <div key={item.id} className="flex flex-col gap-2 rounded-md bg-secondary/50 p-3">
                       <div className="flex items-start gap-3">
                         <Checkbox

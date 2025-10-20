@@ -48,12 +48,13 @@ const KanbanNoteCard: FC<KanbanNoteCardProps> = ({ note, updateNote, deleteNote,
   };
 
   const checklistProgress = useMemo(() => {
-    if (note.checklist.length === 0) return 0;
+    if (!note.checklist || note.checklist.length === 0) return 0;
     const completedItems = note.checklist.filter(item => item.isCompleted).length;
     return (completedItems / note.checklist.length) * 100;
   }, [note.checklist]);
 
   const isOverdue = useMemo(() => {
+    if (!note.scheduledDate) return false;
     const today = startOfToday();
     // Adiciona T12:00:00Z para garantir que a data seja interpretada em UTC e evitar problemas de fuso horário
     const scheduled = parseISO(note.scheduledDate + 'T12:00:00Z');
@@ -88,7 +89,7 @@ const KanbanNoteCard: FC<KanbanNoteCardProps> = ({ note, updateNote, deleteNote,
              <GripVertical className="h-4 w-4" />
           </div>
         </CardHeader>
-        {note.checklist.length > 0 && (
+        {note.checklist && note.checklist.length > 0 && (
           <CardContent className="p-3 pt-0">
               <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
                   <span>Checklist</span>

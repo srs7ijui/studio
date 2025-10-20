@@ -4,7 +4,7 @@ import type { FC } from 'react';
 import { useMemo, useState } from 'react';
 import KanbanColumn from './kanban-column';
 import NoteDetailDialog from './note-detail-dialog';
-import type { Note, Column, ColumnId } from '@/lib/types';
+import type { Note, ColumnId } from '@/lib/types';
 import { AnimatePresence } from 'framer-motion';
 
 interface KanbanBoardProps {
@@ -14,7 +14,7 @@ interface KanbanBoardProps {
   moveNote: (noteId: string, newColumnId: ColumnId) => void;
 }
 
-const columnsData: Column[] = [
+const columnsData: { id: ColumnId; title: string }[] = [
   { id: 'todo', title: 'A Fazer' },
   { id: 'inprogress', title: 'Fazendo' },
   { id: 'done', title: 'Concluído' },
@@ -24,10 +24,17 @@ const KanbanBoard: FC<KanbanBoardProps> = ({ notes, updateNote, deleteNote, move
   const [selectedNote, setSelectedNote] = useState<Note | null>(null);
 
   const notesByColumn = useMemo(() => {
-    return columnsData.reduce((acc, column) => {
-      acc[column.id] = notes.filter(note => note.columnId === column.id);
+    const initialColumns: Record<ColumnId, Note[]> = {
+      todo: [],
+      inprogress: [],
+      done: [],
+    };
+    return notes.reduce((acc, note) => {
+      if (acc[note.columnId]) {
+        acc[note.columnId].push(note);
+      }
       return acc;
-    }, {} as Record<ColumnId, Note[]>);
+    }, initialColumns);
   }, [notes]);
 
   const handleCardClick = (note: Note) => {

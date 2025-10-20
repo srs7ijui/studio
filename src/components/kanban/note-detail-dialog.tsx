@@ -26,11 +26,36 @@ const NoteDetailDialog: FC<NoteDetailDialogProps> = ({ note, isOpen, onClose, up
         ? {
             ...item,
             isCompleted,
-            completedAt: isCompleted ? format(new Date(), 'yyyy-MM-dd') : undefined,
+            completedAt: isCompleted ? new Date().toISOString() : undefined,
           }
         : item
     );
-    updateNote(note.id, { checklist: updatedChecklist });
+
+    const completedItems = updatedChecklist.filter(item => item.isCompleted).length;
+    const totalItems = updatedChecklist.length;
+    let newStatus = note.status;
+    let newColumnId = note.columnId;
+
+    if (totalItems > 0) {
+      if (completedItems === totalItems) {
+        newStatus = 'Concluído';
+        newColumnId = 'done';
+      } else if (completedItems > 0 && note.columnId === 'todo') {
+        newStatus = 'Fazendo';
+        newColumnId = 'inprogress';
+      }
+    }
+    
+    const updateData: Partial<Note> = { checklist: updatedChecklist };
+    if (newStatus !== note.status) {
+        updateData.status = newStatus;
+        updateData.columnId = newColumnId;
+        if(newColumnId === 'done') {
+            updateData.completedAt = new Date().toISOString();
+        }
+    }
+
+    updateNote(note.id, updateData);
   };
   
   const handleReferenceChange = (itemId: string, reference: string) => {
@@ -84,7 +109,7 @@ const NoteDetailDialog: FC<NoteDetailDialogProps> = ({ note, isOpen, onClose, up
                         </label>
                          {item.isCompleted && item.completedAt && (
                           <p className="text-xs text-muted-foreground">
-                            Concluído em: {format(parseISO(item.completedAt + 'T12:00:00Z'), 'dd/MM/yyyy', { locale: ptBR })}
+                            Concluído em: {format(parseISO(item.completedAt), 'dd/MM/yyyy', { locale: ptBR })}
                           </p>
                         )}
                       </div>

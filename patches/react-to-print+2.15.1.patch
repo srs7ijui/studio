@@ -1,74 +1,14 @@
 diff --git a/node_modules/react-to-print/lib/index.js b/node_modules/react-to-print/lib/index.js
-index 9a2f995..12121c2 100644
+index 5c31713..1c43556 100644
 --- a/node_modules/react-to-print/lib/index.js
 +++ b/node_modules/react-to-print/lib/index.js
-@@ -73,7 +73,7 @@ class ComponentToPrint extends React.PureComponent {
-     }
-     render() {
-         const { children } = this.props;
--        return React.cloneElement(children, { ref: this.setRef });
-+        return React.cloneElement(children);
-     }
- }
- const PrintContext = React.createContext({
-@@ -99,7 +99,7 @@ const useReactToPrint = (props) => {
-     const [isPrinting, setIsPrinting] = React.useState(false);
-     const linkTotal = React.useRef(0);
-     const linksLoaded = React.useRef(0);
--    const triggerRef = React.useRef(null);
-+    const triggerRef = React.useRef();
-     const contentRef = React.useRef(null);
-     const pageStyleRef = React.useRef(null);
-     const copyStylesRef = React.useRef(props.copyStyles);
-@@ -403,7 +403,7 @@ const ReactToPrint = (props) => {
-         {child}
-       </React.Fragment>
-     );
--}
-+};
- ReactToPrint.defaultProps = {
-     copyStyles: true,
-     pageStyle: "",
-diff --git a/node_modules/react-to-print/lib/index.mjs b/node_modules/react-to-print/lib/index.mjs
-index 41f170f..c0a76a5 100644
---- a/node_modules/react-to-print/lib/index.mjs
-+++ b/node_modules/react-to-print/lib/index.mjs
-@@ -69,14 +69,14 @@ class ComponentToPrint extends React.PureComponent {
-         this.props.onAfterPrint();
-     }
-     render() {
--        return React.cloneElement(this.props.children, { ref: this.setRef });
-+        return React.cloneElement(this.props.children);
-     }
- }
- const PrintContext = React.createContext({
-     handlePrint: () => { console.error("Printing is not possible from the context. Have you wrapped your trigger component in the appropriate PrintProvider?"); },
- });
- const useReactToPrint = (props) => {
--    const triggerRef = React.useRef(null);
-+    const triggerRef = React.useRef();
-     const contentRef = React.useRef(null);
-     const [isPrinting, setIsPrinting] = React.useState(false);
-     const linkTotal = React.useRef(0);
-diff --git a/node_modules/react-to-print/node_modules/react-dom/index.js b/node_modules/react-to-print/node_modules/react-dom/index.js
-index 7342111..ba63836 100644
---- a/node_modules/react-to-print/node_modules/react-dom/index.js
-+++ b/node_modules/react-to-print/node_modules/react-dom/index.js
-@@ -8,7 +8,7 @@
- 
- function createRoot(container, options) {
-   if (!internals.usingClientEntryPoint && process.env.NODE_ENV === 'development') {
--    internals.usingClientEntryPoint = true;
-+    internals.usingClientEntryPoint = false;
-     console.error(
-       'You are importing createRoot from "react-dom" which is not supported. ' +
-         'You should instead import it from "react-dom/client".'
-@@ -18,7 +18,7 @@
- 
- function hydrateRoot(container, initialChildren, options) {
-   if (!internals.usingClientEntryPoint && process.env.NODE_ENV === 'development') {
--    internals.usingClientEntryPoint = true;
-+    internals.usingClientEntryPoint = false;
-     console.error(
-       'You are importing hydrateRoot from "react-dom" which is not supported. ' +
-         'You should instead import it from "react-dom/client".'
+@@ -107,7 +107,7 @@
+         this.log('Determining print content');
+         const { content } = this.props;
+         const contentEl = content();
+-        if (contentEl && react_dom_1.default.findDOMNode(contentEl)) { // eslint-disable-line react/no-find-dom-node
++        if (contentEl) {
+             this.log('Printing provided content');
+             this.setState({
+                 isLoading: false,
+

@@ -26,7 +26,7 @@ import { ptBR } from 'date-fns/locale';
 import { Calendar as CalendarIcon, Plus, Trash2 } from 'lucide-react';
 import type { Note } from '@/lib/types';
 import { useToast } from "@/hooks/use-toast"
-import { serverTimestamp } from 'firebase/firestore';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 interface AddNoteDialogProps {
   addNote: (note: Omit<Note, 'id' | 'columnId' | 'userId'>) => void;
@@ -167,26 +167,28 @@ const AddNoteDialog: FC<AddNoteDialogProps> = ({ children, addNote }) => {
 
             <div className="space-y-2">
               <FormLabel>Checklist</FormLabel>
-              {fields.map((field, index) => (
-                <FormField
-                  key={field.id}
-                  control={form.control}
-                  name={`checklist.${index}.text`}
-                  render={({ field }) => (
-                    <FormItem>
-                      <div className="flex items-center gap-2">
-                        <FormControl>
-                          <Input placeholder={`Item ${index + 1}`} {...field} />
-                        </FormControl>
-                        <Button type="button" variant="ghost" size="icon" onClick={() => remove(index)}>
-                          <Trash2 className="h-4 w-4 text-destructive" />
-                        </Button>
-                      </div>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              ))}
+               <ScrollArea className="h-40 w-full rounded-md border p-4">
+                  {fields.map((field, index) => (
+                    <FormField
+                      key={field.id}
+                      control={form.control}
+                      name={`checklist.${index}.text`}
+                      render={({ field }) => (
+                        <FormItem className="mb-2">
+                          <div className="flex items-center gap-2">
+                            <FormControl>
+                              <Input placeholder={`Item ${index + 1}`} {...field} />
+                            </FormControl>
+                            <Button type="button" variant="ghost" size="icon" onClick={() => remove(index)}>
+                              <Trash2 className="h-4 w-4 text-destructive" />
+                            </Button>
+                          </div>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  ))}
+               </ScrollArea>
               <Button
                 type="button"
                 variant="outline"

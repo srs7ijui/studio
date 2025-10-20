@@ -1,8 +1,9 @@
 'use client';
 
 import type { FC } from 'react';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import KanbanColumn from './kanban-column';
+import NoteDetailDialog from './note-detail-dialog';
 import type { Note, Column, ColumnId } from '@/lib/types';
 import { AnimatePresence } from 'framer-motion';
 
@@ -20,6 +21,8 @@ const columnsData: Column[] = [
 ];
 
 const KanbanBoard: FC<KanbanBoardProps> = ({ notes, updateNote, deleteNote, moveNote }) => {
+  const [selectedNote, setSelectedNote] = useState<Note | null>(null);
+
   const notesByColumn = useMemo(() => {
     return columnsData.reduce((acc, column) => {
       acc[column.id] = notes.filter(note => note.columnId === column.id);
@@ -27,23 +30,40 @@ const KanbanBoard: FC<KanbanBoardProps> = ({ notes, updateNote, deleteNote, move
     }, {} as Record<ColumnId, Note[]>);
   }, [notes]);
 
+  const handleCardClick = (note: Note) => {
+    setSelectedNote(note);
+  };
+
+  const handleCloseDialog = () => {
+    setSelectedNote(null);
+  };
+
   return (
-    <div className="grid flex-1 grid-cols-1 items-start gap-6 md:grid-cols-3">
-      <AnimatePresence>
-        {columnsData.map((column, index) => (
-          <KanbanColumn
-            key={column.id}
-            column={column}
-            notes={notesByColumn[column.id]}
-            updateNote={updateNote}
-            deleteNote={deleteNote}
-            moveNote={moveNote}
-            isFirst={index === 0}
-            isLast={index === columnsData.length - 1}
-          />
-        ))}
-      </AnimatePresence>
-    </div>
+    <>
+      <div className="grid flex-1 grid-cols-1 items-start gap-6 md:grid-cols-3">
+        <AnimatePresence>
+          {columnsData.map((column, index) => (
+            <KanbanColumn
+              key={column.id}
+              column={column}
+              notes={notesByColumn[column.id]}
+              updateNote={updateNote}
+              deleteNote={deleteNote}
+              moveNote={moveNote}
+              isFirst={index === 0}
+              isLast={index === columnsData.length - 1}
+              onCardClick={handleCardClick}
+            />
+          ))}
+        </AnimatePresence>
+      </div>
+      <NoteDetailDialog
+        note={selectedNote}
+        isOpen={!!selectedNote}
+        onClose={handleCloseDialog}
+        updateNote={updateNote}
+      />
+    </>
   );
 };
 

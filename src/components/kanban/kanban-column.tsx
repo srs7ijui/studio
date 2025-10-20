@@ -13,9 +13,10 @@ interface KanbanColumnProps {
   moveNote: (noteId: string, newColumnId: ColumnId) => void;
   isFirst: boolean;
   isLast: boolean;
+  onCardClick: (note: Note) => void;
 }
 
-const KanbanColumn: FC<KanbanColumnProps> = ({ column, notes, updateNote, deleteNote, moveNote, isFirst, isLast }) => {
+const KanbanColumn: FC<KanbanColumnProps> = ({ column, notes, updateNote, deleteNote, moveNote, isFirst, isLast, onCardClick }) => {
   return (
     <div className="flex h-full flex-col gap-4">
       <div className="flex items-center gap-2">
@@ -36,6 +37,7 @@ const KanbanColumn: FC<KanbanColumnProps> = ({ column, notes, updateNote, delete
                 moveNote={moveNote}
                 isFirstColumn={isFirst}
                 isLastColumn={isLast}
+                onCardClick={onCardClick}
               />
             ))
           ) : (

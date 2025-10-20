@@ -1,39 +1,43 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useMemo } from 'react';
 import Header from '@/components/layout/header';
 import KanbanBoard from '@/components/kanban/kanban-board';
 import { useKanbanStore } from '@/hooks/use-kanban-store';
 import { Skeleton } from '@/components/ui/skeleton';
-import { format, isAfter, endOfMonth, parseISO } from 'date-fns';
+import { format, isAfter, endOfMonth, parseISO, startOfToday, isSameDay } from 'date-fns';
 import type { Note } from '@/lib/types';
 import { useUser } from '@/firebase';
 
 export default function KanbanPage() {
   const { user, isUserLoading } = useUser();
   const { notes, addNote, updateNote, deleteNote, moveNote, isLoaded } = useKanbanStore(user?.uid);
-  const [currentDate] = useState(new Date());
 
   const visibleNotes = useMemo(() => {
     if (!isLoaded) return [];
-    
-    const todayString = format(currentDate, 'yyyy-MM-dd');
-    const endOfCurrentMonth = endOfMonth(currentDate);
+
+    const today = startOfToday();
+    const endOfCurrentMonth = endOfMonth(today);
 
     return notes.filter(note => {
-      // Show all non-completed notes scheduled for today or earlier
+      const scheduledDate = parseISO(note.scheduledDate + 'T12:00:00Z');
+      
+      // Sempre mostrar notas 'A Fazer' ou 'Fazendo' que estão agendadas para hoje ou antes
       if (note.status !== 'Concluído') {
-         return note.scheduledDate <= todayString;
+        return !isAfter(scheduledDate, today);
       }
-      // For completed notes, show them only if they were completed this month
+
+      // Para notas 'Concluído', mostrar apenas se foram concluídas neste mês
       if (note.completedAt) {
-          const completedDate = parseISO(note.completedAt);
-          return !isAfter(completedDate, endOfCurrentMonth);
+        const completedDate = parseISO(note.completedAt);
+        // Garante que a nota concluída só apareça até o final do mês em que foi concluída.
+        return !isAfter(completedDate, endOfCurrentMonth);
       }
-      // Fallback for completed notes without completedAt
+      
+      // Caso de fallback para notas concluídas sem `completedAt` (não deve acontecer)
       return false;
     });
-  }, [notes, isLoaded, currentDate]);
+  }, [notes, isLoaded]);
 
   const isLoading = isUserLoading || !isLoaded;
 

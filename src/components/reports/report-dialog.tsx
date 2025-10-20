@@ -61,7 +61,8 @@ export default function ReportDialog({ notes }: ReportDialogProps) {
         .filter(n => n.completedAt)
         .map(n => getYear(parseISO(n.completedAt!)))
     );
-    const startYear = Math.min(...Array.from(yearsSet), currentYear);
+    yearsSet.add(currentYear);
+    const startYear = Math.min(...Array.from(yearsSet));
     const endYear = currentYear;
     const yearsArray = [];
     for (let i = endYear; i >= startYear; i--) {
@@ -127,10 +128,8 @@ export default function ReportDialog({ notes }: ReportDialogProps) {
           </Select>
         </div>
 
-        <div className="flex-1 overflow-auto">
-           <div ref={componentToPrintRef}>
-             <ReportTable notes={filteredNotes} month={selectedMonth} year={selectedYear} />
-           </div>
+        <div className="flex-1 overflow-auto" ref={componentToPrintRef}>
+           <ReportTable notes={filteredNotes} month={selectedMonth} year={selectedYear} />
         </div>
         
         <DialogFooter>

@@ -11,6 +11,7 @@ import { Progress } from '@/components/ui/progress';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { cn } from '@/lib/utils';
+import { isBefore, parseISO, startOfToday } from 'date-fns';
 
 interface KanbanNoteCardProps {
   note: Note;
@@ -52,6 +53,13 @@ const KanbanNoteCard: FC<KanbanNoteCardProps> = ({ note, updateNote, deleteNote,
     return (completedItems / note.checklist.length) * 100;
   }, [note.checklist]);
 
+  const isOverdue = useMemo(() => {
+    const today = startOfToday();
+    // Adiciona T12:00:00Z para garantir que a data seja interpretada em UTC e evitar problemas de fuso horário
+    const scheduled = parseISO(note.scheduledDate + 'T12:00:00Z');
+    return isBefore(scheduled, today) && note.status === 'A Fazer';
+  }, [note.scheduledDate, note.status]);
+
 
   return (
     <motion.div
@@ -64,8 +72,11 @@ const KanbanNoteCard: FC<KanbanNoteCardProps> = ({ note, updateNote, deleteNote,
       transition={{ type: "spring", stiffness: 200, damping: 25 }}
       className={cn("group touch-none", isDragging && "z-10 opacity-70 shadow-2xl")}
     >
-      <Card 
-        className="overflow-hidden shadow-md transition-shadow duration-300 hover:shadow-primary/20 hover:shadow-lg cursor-pointer"
+      <Card
+        className={cn(
+          "overflow-hidden shadow-md transition-shadow duration-300 hover:shadow-primary/20 hover:shadow-lg cursor-pointer",
+          isOverdue && "animate-pulse border-destructive/50 ring-2 ring-destructive/20"
+        )}
         onClick={() => onCardClick(note)}
       >
         <CardHeader className="relative flex-row items-start space-y-0 bg-card p-3">

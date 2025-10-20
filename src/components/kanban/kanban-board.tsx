@@ -38,9 +38,16 @@ const KanbanBoard: FC<KanbanBoardProps> = ({ notes, updateNote, deleteNote, move
     setSelectedNote(null);
   };
 
+  const handleUpdateNoteInDialog = (noteId: string, updatedData: Partial<Note>) => {
+    updateNote(noteId, updatedData);
+    if (selectedNote && selectedNote.id === noteId) {
+      setSelectedNote(prevNote => prevNote ? { ...prevNote, ...updatedData } : null);
+    }
+  };
+
   return (
     <>
-      <div className="grid flex-1 grid-cols-1 items-start gap-6 md:grid-cols-3">
+      <div className="grid flex-1 grid-cols-1 items-start gap-6 md:grid-cols-2 lg:grid-cols-3">
         <AnimatePresence>
           {columnsData.map((column, index) => (
             <KanbanColumn
@@ -61,7 +68,7 @@ const KanbanBoard: FC<KanbanBoardProps> = ({ notes, updateNote, deleteNote, move
         note={selectedNote}
         isOpen={!!selectedNote}
         onClose={handleCloseDialog}
-        updateNote={updateNote}
+        updateNote={handleUpdateNoteInDialog}
       />
     </>
   );

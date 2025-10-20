@@ -1,14 +1,13 @@
 'use client';
 
 import type { FC } from 'react';
-import type { Note, ChecklistItem } from '@/lib/types';
+import type { Note } from '@/lib/types';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Progress } from '@/components/ui/progress';
 import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { motion } from 'framer-motion';
 
 interface NoteDetailDialogProps {
   note: Note | null;
@@ -54,7 +53,11 @@ const NoteDetailDialog: FC<NoteDetailDialogProps> = ({ note, isOpen, onClose, up
               <Progress value={checklistProgress} className="h-2" />
               <div className="space-y-3 pt-4 max-h-60 overflow-y-auto">
                 {note.checklist.map(item => (
-                  <div key={item.id} className="flex items-center gap-3 rounded-md bg-secondary/50 p-3">
+                  <div 
+                    key={item.id} 
+                    className="flex items-center gap-3 rounded-md bg-secondary/50 p-3 cursor-pointer"
+                    onClick={() => handleChecklistChange(item.id, !item.isCompleted)}
+                  >
                     <Checkbox
                       id={`detail-checklist-${note.id}-${item.id}`}
                       checked={item.isCompleted}
@@ -63,7 +66,7 @@ const NoteDetailDialog: FC<NoteDetailDialogProps> = ({ note, isOpen, onClose, up
                     />
                     <label
                       htmlFor={`detail-checklist-${note.id}-${item.id}`}
-                      className={`flex-1 text-base ${item.isCompleted ? 'text-muted-foreground line-through' : 'text-foreground'}`}
+                      className={`flex-1 text-base cursor-pointer ${item.isCompleted ? 'text-muted-foreground line-through' : 'text-foreground'}`}
                     >
                       {item.text}
                     </label>

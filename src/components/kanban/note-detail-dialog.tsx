@@ -22,7 +22,13 @@ const NoteDetailDialog: FC<NoteDetailDialogProps> = ({ note, isOpen, onClose, up
 
   const handleChecklistChange = (itemId: string, isCompleted: boolean) => {
     const updatedChecklist = note.checklist.map(item =>
-      item.id === itemId ? { ...item, isCompleted } : item
+      item.id === itemId
+        ? {
+            ...item,
+            isCompleted,
+            completedAt: isCompleted ? format(new Date(), 'yyyy-MM-dd') : undefined,
+          }
+        : item
     );
     updateNote(note.id, { checklist: updatedChecklist });
   };
@@ -62,22 +68,26 @@ const NoteDetailDialog: FC<NoteDetailDialogProps> = ({ note, isOpen, onClose, up
               <div className="space-y-3 pt-4 max-h-60 overflow-y-auto">
                 {note.checklist.map(item => (
                   <div key={item.id} className="flex flex-col gap-2 rounded-md bg-secondary/50 p-3">
-                    <div 
-                      className="flex items-center gap-3 cursor-pointer"
-                      onClick={() => handleChecklistChange(item.id, !item.isCompleted)}
-                    >
+                    <div className="flex items-start gap-3">
                       <Checkbox
                         id={`detail-checklist-${note.id}-${item.id}`}
                         checked={item.isCompleted}
                         onCheckedChange={(checked) => handleChecklistChange(item.id, !!checked)}
-                        className="h-5 w-5"
+                        className="h-5 w-5 mt-0.5"
                       />
-                      <label
-                        htmlFor={`detail-checklist-${note.id}-${item.id}`}
-                        className={`flex-1 text-base cursor-pointer ${item.isCompleted ? 'text-muted-foreground line-through' : 'text-foreground'}`}
-                      >
-                        {item.text}
-                      </label>
+                      <div className="flex-1">
+                        <label
+                          htmlFor={`detail-checklist-${note.id}-${item.id}`}
+                          className={`flex-1 text-base cursor-pointer ${item.isCompleted ? 'text-muted-foreground line-through' : 'text-foreground'}`}
+                        >
+                          {item.text}
+                        </label>
+                         {item.isCompleted && item.completedAt && (
+                          <p className="text-xs text-muted-foreground">
+                            Concluído em: {format(parseISO(item.completedAt + 'T12:00:00Z'), 'dd/MM/yyyy', { locale: ptBR })}
+                          </p>
+                        )}
+                      </div>
                     </div>
                     {item.isCompleted && (
                        <div className="pl-8">

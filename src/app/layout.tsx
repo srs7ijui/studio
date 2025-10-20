@@ -3,7 +3,7 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
 
 export const metadata: Metadata = {
-  title: 'Kanban Financeiro',
+  title: 'Financeiro SRS7',
   description: 'Seu gerenciador de tarefas financeiras',
 };
 

@@ -28,7 +28,6 @@ import type { Note } from '@/lib/types';
 import { useToast } from "@/hooks/use-toast"
 
 interface AddNoteDialogProps {
-  children: ReactNode;
   addNote: (note: Omit<Note, 'id' | 'columnId'>) => void;
 }
 
@@ -70,6 +69,7 @@ const AddNoteDialog: FC<AddNoteDialogProps> = ({ children, addNote }) => {
         id: `cl-${Date.now()}-${Math.random()}`,
         isCompleted: false,
         reference: '',
+        completedAt: undefined,
       })),
     });
     toast({

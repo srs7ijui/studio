@@ -5,6 +5,7 @@ export interface ChecklistItem {
   text: string;
   isCompleted: boolean;
   reference?: string;
+  completedAt?: string; // YYYY-MM-DD
 }
 
 export interface Note {

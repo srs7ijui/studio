@@ -29,7 +29,7 @@ const Header: FC<HeaderProps> = ({ addNote }) => {
           <path d="M2 12l10 5 10-5"></path>
         </svg>
         <h1 className="text-2xl font-bold tracking-tight text-foreground">
-          Kanban Financeiro
+          Financeiro SRS7
         </h1>
       </div>
       <AddNoteDialog addNote={addNote}>

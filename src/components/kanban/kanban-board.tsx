@@ -16,7 +16,7 @@ interface KanbanBoardProps {
 
 const columnsData: Column[] = [
   { id: 'todo', title: 'A Fazer' },
-  { id: 'inprogress', title: 'Em Progresso' },
+  { id: 'inprogress', title: 'Fazendo' },
   { id: 'done', title: 'Concluído' },
 ];
 
@@ -47,7 +47,7 @@ const KanbanBoard: FC<KanbanBoardProps> = ({ notes, updateNote, deleteNote, move
 
   return (
     <>
-      <div className="grid flex-1 grid-cols-1 items-start gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid flex-1 grid-cols-1 items-start gap-6 md:grid-cols-3">
         <AnimatePresence>
           {columnsData.map((column, index) => (
             <KanbanColumn

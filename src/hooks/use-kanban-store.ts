@@ -42,8 +42,8 @@ export function useKanbanStore(userId?: string) {
 
     const moveNote = useCallback((noteId: string, newColumnId: ColumnId) => {
         if (!userId || !firestore) return;
-        let status = 'A Fazer';
-        if (newColumnId === 'inprogress') status = 'Em Andamento';
+        let status: 'A Fazer' | 'Fazendo' | 'Concluído' = 'A Fazer';
+        if (newColumnId === 'inprogress') status = 'Fazendo';
         if (newColumnId === 'done') status = 'Concluído';
 
         const noteRef = doc(firestore, `users/${userId}/notes/${noteId}`);

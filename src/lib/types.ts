@@ -17,7 +17,7 @@ export interface Note {
   checklist: ChecklistItem[];
   scheduledDate: string; // YYYY-MM-DD
   columnId: ColumnId;
-  status: 'A Fazer' | 'Em Andamento' | 'Concluído';
+  status: 'A Fazer' | 'Fazendo' | 'Concluído';
   color: string;
   createdAt: string; // ISO String
   completedAt?: string; // ISO String

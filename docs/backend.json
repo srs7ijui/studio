@@ -32,7 +32,7 @@
         },
         "status": {
           "type": "string",
-          "description": "Status of the note (e.g., 'A Fazer', 'Em Andamento', 'Concluído')."
+          "description": "Status of the note (e.g., 'A Fazer', 'Fazendo', 'Concluído')."
         },
         "color": {
           "type": "string",

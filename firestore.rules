@@ -1,0 +1,124 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Root-level rule to prevent direct access to the entire database.
+     * @path /
+     * @allow (get, list): if false - no direct access allowed.
+     * @deny (create, update, delete):  All writes are denied at the root level.
+     * @principle Prevents unintended access to the entire database.
+     */
+    match /{document=**} {
+      allow get: if false;
+      allow list: if false;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description Rules for the /users/{userId} collection.
+     * @path /users/{userId}
+     * @allow (create): if request.auth.uid == userId - Allows a user to create their own user document.
+     * @allow (get, list): if isOwner(userId) - Allows a user to read their own user document.
+     * @deny (update, delete): User updates and deletes are disallowed.
+     * @deny (create): if request.auth.uid != userId - Denies creating a user document with a mismatched user ID.
+     * @principle Enforces ownership of user documents.
+     */
+    match /users/{userId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if isSignedIn() && isOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId) && request.auth.uid == userId;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description Rules for the /users/{userId}/notes/{noteId} collection.
+     * @path /users/{userId}/notes/{noteId}
+     * @allow (create): if isOwner(userId) - Allows a user to create a note under their user ID.
+     * @allow (get, list): if isOwner(userId) - Allows a user to read notes under their user ID.
+     * @allow (update, delete): if isExistingOwner(userId) - Allows a user to update or delete their own existing notes.
+     * @deny (create, update, delete): if !isSignedIn() - Denies any write operations by unauthenticated users.
+     * @deny (create): if userId != request.auth.uid - Denies creating notes under another user's ID.
+     * @principle Enforces document ownership for writes, validates path consistency.
+     */
+    match /users/{userId}/notes/{noteId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+        return isOwner(userId) && exists(resource);
+      }
+
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if isSignedIn() && isOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isExistingOwner(userId);
+      allow delete: if isSignedIn() && isExistingOwner(userId);
+    }
+
+    /**
+     * @description Rules for the /users/{userId}/notes/{noteId}/checklistItems/{checklistItemId} collection.
+     * @path /users/{userId}/notes/{noteId}/checklistItems/{checklistItemId}
+     * @allow (create): if isOwner(userId) - Allows a user to create checklist items under their notes.
+     * @allow (get, list): if isOwner(userId) - Allows a user to read checklist items under their notes.
+     * @allow (update, delete): if isExistingOwner(userId) - Allows a user to update or delete their own existing checklist items.
+     * @deny (create, update, delete): if !isSignedIn() - Denies any write operations by unauthenticated users.
+     * @deny (create): if userId != request.auth.uid - Denies creating checklist items under another user's ID.
+     * @principle Enforces document ownership for writes, validates path consistency.
+     */
+    match /users/{userId}/notes/{noteId}/checklistItems/{checklistItemId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+        return isOwner(userId) && exists(resource);
+      }
+
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if isSignedIn() && isOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isExistingOwner(userId);
+      allow delete: if isSignedIn() && isExistingOwner(userId);
+    }
+
+    /**
+     * @description Rules for the /reports/{reportId} collection.
+     * @path /reports/{reportId}
+     * @allow (get, list): if true - Allows anyone to read reports.
+     * @deny (create, update, delete): if !isSignedIn() - Denies any write operations by unauthenticated users.
+     * @principle Allows public read access to reports, restricts writes to authenticated users.
+     */
+    match /reports/{reportId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      allow get: if true;
+      allow list: if true;
+      allow create: if isSignedIn(); // TODO: Add admin role check
+      allow update: if false; // TODO: Add admin role check and existence check
+      allow delete: if false; // TODO: Add admin role check and existence check
+    }
+  }
+}

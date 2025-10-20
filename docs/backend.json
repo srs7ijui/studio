@@ -1,0 +1,225 @@
+{
+  "entities": {
+    "Note": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Note",
+      "type": "object",
+      "description": "Represents a Kanban note with title, description, schedule date, checklist and other attributes.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Note entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the note."
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description of the note's content."
+        },
+        "scheduledDate": {
+          "type": "string",
+          "description": "The date when the note should appear on the Kanban board.",
+          "format": "date-time"
+        },
+        "checklistItems": {
+          "type": "array",
+          "description": "A list of checklist item IDs associated with the note. (Relationship: Note 1:N ChecklistItem)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the note (e.g., 'A Fazer', 'Em Andamento', 'Concluído')."
+        },
+        "color": {
+          "type": "string",
+          "description": "Color of the note, represented as a hexadecimal color code (e.g., '#FFFF00')."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the note was created.",
+          "format": "date-time"
+        },
+        "completedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the note was completed, null if not completed.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "description",
+        "scheduledDate",
+        "status",
+        "color",
+        "createdAt"
+      ]
+    },
+    "ChecklistItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ChecklistItem",
+      "type": "object",
+      "description": "Represents an individual item within a note's checklist.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ChecklistItem entity."
+        },
+        "noteId": {
+          "type": "string",
+          "description": "Reference to the Note this checklist item belongs to. (Relationship: Note 1:N ChecklistItem)"
+        },
+        "text": {
+          "type": "string",
+          "description": "The text content of the checklist item."
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Indicates whether the checklist item is completed (true) or not (false)."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the checklist item was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "noteId",
+        "text",
+        "completed",
+        "createdAt"
+      ]
+    },
+    "Report": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Report",
+      "type": "object",
+      "description": "Represents a report containing completed notes for a given month.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Report entity."
+        },
+        "month": {
+          "type": "number",
+          "description": "The month the report represents (1-12)."
+        },
+        "year": {
+          "type": "number",
+          "description": "The year the report represents."
+        },
+        "noteIds": {
+          "type": "array",
+          "description": "List of note IDs included in the report. (Relationship: Report 1:N Note)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the report was generated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "month",
+        "year",
+        "noteIds",
+        "createdAt"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "user",
+          "schema": {
+            "$ref": "#/backend/entities/user"
+          },
+          "description": "Collection to store user-specific data.  While no specific user schema is provided, this path establishes the root for user-owned data.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/notes/{noteId}",
+        "definition": {
+          "entityName": "Note",
+          "schema": {
+            "$ref": "#/backend/entities/Note"
+          },
+          "description": "Collection to store notes created by a specific user. Each note is associated with the user's ID in the path, granting ownership.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "noteId",
+              "description": "The unique identifier for the note."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/notes/{noteId}/checklistItems/{checklistItemId}",
+        "definition": {
+          "entityName": "ChecklistItem",
+          "schema": {
+            "$ref": "#/backend/entities/ChecklistItem"
+          },
+          "description": "Subcollection to store checklist items related to a specific note.  Each checklist item belongs to a note owned by the user.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "noteId",
+              "description": "The unique identifier for the note."
+            },
+            {
+              "name": "checklistItemId",
+              "description": "The unique identifier for the checklist item."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/reports/{reportId}",
+        "definition": {
+          "entityName": "Report",
+          "schema": {
+            "$ref": "#/backend/entities/Report"
+          },
+          "description": "Collection to store monthly reports containing completed notes. Includes month and year for querying specific reports.",
+          "params": [
+            {
+              "name": "reportId",
+              "description": "The unique identifier for the report."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to support a Kanban application with notes and checklists, focusing on simplicity, security, and scalability.  The primary collections are `users`, `notes`, `checklistItems`, and `reports`.  Each user has their own notes and checklistItems stored under their user ID, providing path-based ownership and simplifying security rules. Completed notes are archived monthly into reports to satisfy the requirement to keep them for consultion purposes after they've been completed. This design adheres to the principle of Authorization Independence by avoiding `get()` calls in security rules. Authorization is based on path ownership and existence checks.  The structure ensures that all documents within a collection share the same security posture. QAPs are addressed through structural segregation: each user's data is isolated under their own path, enabling secure list operations. Completed notes are moved to monthly reports, supporting secure listing and archiving."
+  }
+}

@@ -56,9 +56,9 @@ const KanbanNoteCard: FC<KanbanNoteCardProps> = ({ note, updateNote, deleteNote,
   const isOverdue = useMemo(() => {
     const today = startOfToday();
     if (!note.scheduledDate) return false;
-    // Adiciona T00:00:00 para garantir que a string seja interpretada corretamente em UTC
-    // e evitar problemas de fuso horário que podem ocorrer com parseISO.
-    const scheduled = parseISO(note.scheduledDate);
+    // Adiciona T00:00:00 para garantir que a string seja interpretada corretamente no fuso horário local
+    // e evitar problemas de hidratação entre servidor (UTC) e cliente (local).
+    const scheduled = parseISO(`${note.scheduledDate}T00:00:00`);
     return isBefore(scheduled, today) && note.status === 'A Fazer';
   }, [note.scheduledDate, note.status]);
 

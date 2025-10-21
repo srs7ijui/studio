@@ -18,7 +18,7 @@ const Header: FC<HeaderProps> = ({ addNote }) => {
   const { notes } = useKanbanStore(user?.uid);
 
   return (
-    <header className="flex items-center justify-between border-b bg-card p-4 shadow-sm">
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6">
       <div className="flex items-center gap-2">
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -28,17 +28,17 @@ const Header: FC<HeaderProps> = ({ addNote }) => {
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="h-8 w-8 text-primary"
+          className="h-6 w-6 text-primary"
         >
           <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
           <path d="M2 17l10 5 10-5"></path>
           <path d="M2 12l10 5 10-5"></path>
         </svg>
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">
+        <h1 className="text-xl font-bold tracking-tight text-foreground">
           Financeiro SRS7
         </h1>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="ml-auto flex items-center gap-2">
         <ReportDialog notes={notes} />
         <AddNoteDialog addNote={addNote}>
           <Button>
